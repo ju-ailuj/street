@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Chat Gerador de Imagens</title>
+<style>
+body { font-family: Arial; background: #f4f4f4; padding: 20px; }
+#chat { width: 400px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+.message { padding: 10px; margin: 10px 0; border-radius: 8px; }
+.user { background: #d0f0ff; }
+.bot { background: #eee; }
+img { width: 100%; border-radius: 10px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<div id="chat">
+    <div id="messages"></div>
+    <input id="msg" type="text" placeholder="Descreva a imagem..." style="width: 80%;">
+    <button onclick="send()">Enviar</button>
+</div>
+
+<script>
+async function send() {
+    const prompt = document.getElementById("msg").value;
+    document.getElementById("msg").value = "";
+
+    addMessage(prompt, "user");
+
+    const response = await fetch("http://localhost:5000/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt })
+    });
+
+    const data = await response.json();
+    const imgBase64 = data.image;
+
+    addMessage(`<img src="data:image/png;base64,${imgBase64}">`, "bot", true);
+}
+
+function addMessage(text, sender, isHTML=false) {
+    const div = document.createElement("div");
+    div.className = "message " + sender;
+
+    if (isHTML) div.innerHTML = text;
+    else div.textContent = text;
+
+    document.getElementById("messages").appendChild(div);
+}
+</script>
+
+</body>
+</html>
